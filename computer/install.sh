@@ -7,7 +7,8 @@
 #   … | sh -s -- --password                    a new password for the owner
 #   … | sh -s -- --status | --stop | --start | --uninstall [--yes]
 #
-# Everything is in ~/.indexers: program/, data/ and indexers.log. INDEXERS_OWNER and INDEXERS_PASSWORD set the account
+# Everything is in ~/.indexers: program/, data/ and indexers.log. A Mac also gets Indexers in the person's Applications
+# folder, which opens its page. INDEXERS_OWNER and INDEXERS_PASSWORD set the account
 # unasked. Everything here is a function until the last line, so a download cut short runs nothing.
 set -eu
 
@@ -18,6 +19,7 @@ HOME_FOLDER="$HOME/.indexers"
 PROGRAM="$HOME_FOLDER/program" DATA="$HOME_FOLDER/data" LOG="$HOME_FOLDER/indexers.log" SETTINGS="$HOME_FOLDER/settings"
 LABEL=com.c4entertainment.indexers
 AGENT="$HOME/Library/LaunchAgents/$LABEL.plist"
+SHORTCUT="$HOME/Applications/Indexers.app"
 UNIT="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/indexers.service"
 
 say() { printf '%s\n' "$*"; }
@@ -125,6 +127,33 @@ stays_on() {
     say "Indexers will stop when you sign out. To keep it running: sudo loginctl enable-linger $(id -un)"
 }
 
+# ---------------------------------------------------------------- Indexers in Finder and Spotlight, on a Mac
+# Another program of that name is never written over or removed.
+shortcut_ours() { grep -q "<string>$LABEL.shortcut</string>" "$SHORTCUT/Contents/Info.plist" 2>/dev/null; }
+shortcut_write() { # port
+    [ "$OS" = macos ] || return 0
+    if [ -e "$SHORTCUT" ] && ! shortcut_ours; then return 0; fi
+    mkdir -p "$SHORTCUT/Contents/MacOS" "$SHORTCUT/Contents/Resources" || return 0
+    cp "$PROGRAM/Indexers.icns" "$SHORTCUT/Contents/Resources/Indexers.icns" || return 0
+    printf '#!/bin/sh\nexec /usr/bin/open "http://localhost:%s/"\n' "$1" >"$SHORTCUT/Contents/MacOS/open-indexers" || return 0
+    chmod +x "$SHORTCUT/Contents/MacOS/open-indexers"
+    cat >"$SHORTCUT/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>open-indexers</string>
+<key>CFBundleIconFile</key><string>Indexers</string>
+<key>CFBundleIdentifier</key><string>$LABEL.shortcut</string>
+<key>CFBundleName</key><string>Indexers</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>$VERSION</string>
+<key>LSUIElement</key><true/>
+</dict></plist>
+EOF
+    touch "$SHORTCUT"
+}
+shortcut_remove() { if [ "$OS" = macos ] && shortcut_ours; then rm -rf "$SHORTCUT"; fi; }
+
 # ---------------------------------------------------------------- the steps
 answers() { curl -fs --max-time 3 "http://127.0.0.1:$1/api/hello" 2>/dev/null | grep -q '"indexers"'; } # port
 taken() { # port
@@ -212,6 +241,7 @@ install() {
     done
     printf 'port=%s\nversion=%s\n' "$port" "$VERSION" >"$SETTINGS"
     rm -rf "$HOME_FOLDER/before"
+    shortcut_write "$port" || true
     stays_on
     url="$(address "$port")"
     if [ "$updating" = true ]; then printf '\nIndexers is up to date:\n\n    %s\n\n' "$url"; return 0; fi
@@ -239,6 +269,7 @@ uninstall() {
     fi
     service_stop
     if [ "$OS" = macos ]; then rm -f "$AGENT"; else rm -f "$UNIT"; systemctl --user daemon-reload 2>/dev/null || true; fi
+    shortcut_remove
     rm -rf "$HOME_FOLDER"
     say "Removed Indexers."
 }

@@ -5,7 +5,7 @@ plugins {
 kotlin { jvmToolchain(libs.versions.jvmTarget.get().toInt()) }
 
 dependencies {
-    api("io.github.servablekit:servable:0.1.2")
+    api("io.github.servablekit:servable:0.1.3")
     implementation(libs.ktor.server.html.builder)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

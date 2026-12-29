@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The debug build's icon: the magnifier, moved up a little, over "DEBUG". A vector has no text, so the word is rectangles. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateY="-9">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M50,34a16,16 0,1 0,0.1 0zM62,62L74,74" />
+    </group>
+    <path android:fillColor="#FFC107" android:pathData="M39.6,69H68.4A6,6 0,0 1,68.4,81H39.6A6,6 0,0 1,39.6,69z" />
+    <path android:fillColor="#1A1A1A" android:pathData="M36.6,70.8h4.8v1.2h-4.8zM36.6,72h1.2v1.2h-1.2zM41.4,72h1.2v1.2h-1.2zM36.6,73.2h1.2v1.2h-1.2zM41.4,73.2h1.2v1.2h-1.2zM36.6,74.4h1.2v1.2h-1.2zM41.4,74.4h1.2v1.2h-1.2zM36.6,75.6h1.2v1.2h-1.2zM41.4,75.6h1.2v1.2h-1.2zM36.6,76.8h1.2v1.2h-1.2zM41.4,76.8h1.2v1.2h-1.2zM36.6,78h4.8v1.2h-4.8zM43.8,70.8h6v1.2h-6zM43.8,72h1.2v1.2h-1.2zM43.8,73.2h1.2v1.2h-1.2zM43.8,74.4h4.8v1.2h-4.8zM43.8,75.6h1.2v1.2h-1.2zM43.8,76.8h1.2v1.2h-1.2zM43.8,78h6v1.2h-6zM51,70.8h4.8v1.2h-4.8zM51,72h1.2v1.2h-1.2zM55.8,72h1.2v1.2h-1.2zM51,73.2h1.2v1.2h-1.2zM55.8,73.2h1.2v1.2h-1.2zM51,74.4h4.8v1.2h-4.8zM51,75.6h1.2v1.2h-1.2zM55.8,75.6h1.2v1.2h-1.2zM51,76.8h1.2v1.2h-1.2zM55.8,76.8h1.2v1.2h-1.2zM51,78h4.8v1.2h-4.8zM58.2,70.8h1.2v1.2h-1.2zM63,70.8h1.2v1.2h-1.2zM58.2,72h1.2v1.2h-1.2zM63,72h1.2v1.2h-1.2zM58.2,73.2h1.2v1.2h-1.2zM63,73.2h1.2v1.2h-1.2zM58.2,74.4h1.2v1.2h-1.2zM63,74.4h1.2v1.2h-1.2zM58.2,75.6h1.2v1.2h-1.2zM63,75.6h1.2v1.2h-1.2zM58.2,76.8h1.2v1.2h-1.2zM63,76.8h1.2v1.2h-1.2zM59.4,78h3.6v1.2h-3.6zM66.6,70.8h4.8v1.2h-4.8zM65.4,72h1.2v1.2h-1.2zM65.4,73.2h1.2v1.2h-1.2zM65.4,74.4h1.2v1.2h-1.2zM67.8,74.4h3.6v1.2h-3.6zM65.4,75.6h1.2v1.2h-1.2zM70.2,75.6h1.2v1.2h-1.2zM65.4,76.8h1.2v1.2h-1.2zM70.2,76.8h1.2v1.2h-1.2zM66.6,78h3.6v1.2h-3.6z" />
+</vector>

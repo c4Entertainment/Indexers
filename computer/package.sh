@@ -50,6 +50,7 @@ for computer in macos-arm64 macos-x64 linux-arm64 linux-x64; do
     jmods="$(jdk "$computer")/jmods"
     "$jlink" --module-path "$jmods" --add-modules "$modules" --strip-java-debug-attributes --no-header-files --no-man-pages --compress zip-6 --output "$folder/java"
     cp computer/indexers computer/NOTICE "$folder/"
+    case "$computer" in macos-*) cp computer/Indexers.icns "$folder/" ;; esac
     cp engine/source/LICENSE "$folder/rackett-LICENSE"
     cp "$kept/rackett-$computer" "$folder/rackett"
     cp -R computer/build/install/indexers/lib "$folder/lib"

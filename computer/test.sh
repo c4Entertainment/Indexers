@@ -6,6 +6,7 @@
 set -eu
 out="$(cd "$1" && pwd)"
 [ ! -e "$HOME/.indexers" ] || { echo "Indexers is installed here: not tried."; exit 1; }
+[ ! -e "$HOME/Applications/Indexers.app" ] || { echo "There is an Indexers in Applications: not tried."; exit 1; }
 work="$(mktemp -d)"
 export INDEXERS_FROM="file://$out" INDEXERS_OWNER=tester INDEXERS_PASSWORD=installer-test-1
 finish() { INDEXERS_FROM="file://$out" sh "$out/install.sh" --uninstall --yes >/dev/null 2>&1 || true; rm -rf "$work"; }
@@ -50,9 +51,16 @@ if INDEXERS_FROM="file://$work/broken" sh "$work/install.sh" >"$work/said" 2>&1;
 grep -q "the one before is running again" "$work/said" || { cat "$work/said"; wrong "goes back"; }
 i=0; until curl -fs "$(base)/api/hello" >/dev/null; do i=$((i + 1)); [ "$i" -lt 30 ] || wrong "runs again after going back"; sleep 1; done; ok "goes back to the one before when the new one does not start"
 
+shortcut="$HOME/Applications/Indexers.app"
+if [ "$(uname -s)" = Darwin ]; then
+    plutil -lint -s "$shortcut/Contents/Info.plist" && [ -s "$shortcut/Contents/Resources/Indexers.icns" ] || wrong "is in Applications"
+    grep -q ":$(base | sed 's/.*://')/" "$shortcut/Contents/MacOS/open-indexers" || wrong "opens its own page from Applications"; ok "is in Applications"
+fi
+
 old="$(base)"
 run --uninstall --yes || wrong "is removed"
 [ ! -e "$HOME/.indexers" ] || wrong "leaves its folder"
+[ ! -e "$shortcut" ] || wrong "stays in Applications"
 if curl -fs --max-time 2 "$old/api/hello" >/dev/null; then wrong "runs on after removal"; fi
 if pgrep -f "$HOME/.indexers" >/dev/null; then wrong "leaves something running"; fi; ok "is removed with nothing left"
 echo "All passed."

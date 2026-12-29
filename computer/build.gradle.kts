@@ -5,7 +5,7 @@ plugins {
     application
 }
 
-version = "0.2.0"
+version = "0.2.1"
 
 kotlin { jvmToolchain(libs.versions.jvmTarget.get().toInt()) }
 
@@ -15,7 +15,7 @@ application {
 }
 
 dependencies {
-    implementation("io.github.servablekit:servable-jvm:0.1.2")
+    implementation("io.github.servablekit:servable-jvm:0.1.3")
     implementation(project(":indexers-servable"))
     runtimeOnly(libs.slf4j.nop)
 }

@@ -30,7 +30,7 @@ Fedora. Run it as yourself, not with `sudo`.
 | See whether it runs, stop it, start it | `--status`, `--stop`, `--start` |
 | Remove it | `--uninstall` |
 
-Everything is in `~/.indexers`. Its feed answers the programs on your network that have its key. Do not open its port to the
+Everything is in `~/.indexers`. On a Mac, Indexers is also in your Applications folder and opens its page. Its feed answers the programs on your network that have its key. Do not open its port to the
 internet.
 
 A site that asks for a Cloudflare check cannot be searched on a computer. On Android you can pass the check in the app.
