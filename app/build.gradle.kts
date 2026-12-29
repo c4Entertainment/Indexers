@@ -20,6 +20,6 @@ servableApp {
 }
 
 dependencies {
-    implementation("io.github.servablekit:servable-android:0.1.1")
+    implementation("io.github.servablekit:servable-android:0.1.2")
     implementation(project(":indexers-servable"))
 }

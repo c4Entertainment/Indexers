@@ -1,7 +1,7 @@
 // Indexers: one Torznab feed over the search sites its owner adds, an app on ServableKit (servablekit.github.io/docs).
 
 pluginManagement {
-    plugins { id("io.github.servablekit.app") version "0.1.1" }
+    plugins { id("io.github.servablekit.app") version "0.1.2" }
     repositories {
         maven("https://servablekit.github.io/docs/maven") { content { includeGroupAndSubgroups("io.github.servablekit") } }
         google()
