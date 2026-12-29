@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Indexers</string>
+    <string name="close">Close</string>
+    <string name="connect_ask">Allow %1$s to search your indexers?</string>
+    <string name="connect_allow">Allow</string>
+    <string name="connect_not_now">Not Now</string>
+    <string name="connect_off">Indexers is stopped. Switch it on, then connect again.</string>
+    <string name="connect_open">Open</string>
+</resources>
