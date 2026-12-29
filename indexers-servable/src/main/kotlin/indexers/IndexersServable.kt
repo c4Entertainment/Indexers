@@ -9,9 +9,12 @@ import io.github.servablekit.ServableStatus
 import io.github.servablekit.ServableStorage
 import io.github.servablekit.manager.ManagerPages
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.ApplicationRequest
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -27,11 +30,12 @@ import java.net.URI
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-/** **Indexers** as a servable: the search sites its owner has on, as one Torznab feed for the programs on this device. */
+/** **Indexers** as a servable: the search sites its owner has on, as one Torznab feed for the programs in its [Reach]. */
 class IndexersServable private constructor(
     private val engine: Engine,
     sites: Sites,
     private val feed: Feed,
+    private val reach: Reach,
     val key: String,
     private val log: (String) -> Unit,
 ) : Servable {
@@ -42,24 +46,54 @@ class IndexersServable private constructor(
     private val state = MutableStateFlow(ServableStatus.STOPPED)
     override val status: StateFlow<ServableStatus> = state.asStateFlow()
 
-    override val manager: ManagerPages = IndexersManager(sites, key)
+    override val manager: ManagerPages = IndexersManager(sites, key, reach)
 
     override val look = ServableLook(letter = "I")
 
     override fun mount(route: Route) {
         route.get(PATH) {
-            // The programs on this device alone: the links given are on its loopback too.
-            if (!call.request.fromThisDevice()) return@get call.respond(HttpStatusCode.NotFound)
+            if (!call.allowed()) return@get
             val asked = call.request.queryParameters
-            if (!MessageDigest.isEqual(asked["apikey"].orEmpty().toByteArray(), key.toByteArray())) {
-                return@get call.respondText(WRONG_KEY, ContentType.Application.Xml, HttpStatusCode.Unauthorized)
-            }
             val answer =
                 withContext(Dispatchers.IO) {
                     runCatching { feed.answer(asked.entries().associate { it.key to it.value.first() }) }
                 }.onFailure { log("Search failed: ${it.message}") }.getOrNull()
-            if (answer == null) call.respond(HttpStatusCode.BadGateway) else call.respondText(answer, ContentType.Application.Xml)
+            if (answer == null) return@get call.respond(HttpStatusCode.BadGateway)
+            // On this device alone the engine's own links are reached as they are.
+            val given = if (reach == Reach.DEVICE) answer else Reach.links(answer, call.request.headers[HttpHeaders.Host].orEmpty(), key)
+            if (given == null) call.respond(HttpStatusCode.BadRequest) else call.respondText(given, ContentType.Application.Xml)
         }
+        if (reach == Reach.NETWORK) {
+            route.get("${Reach.DOWNLOAD}/{token}") {
+                if (!call.allowed()) return@get
+                val token = call.parameters["token"].orEmpty()
+                val got =
+                    withContext(Dispatchers.IO) { runCatching { engine.download(token) } }
+                        .onFailure { log("Download failed: ${it.message}") }
+                        .getOrNull() ?: return@get call.respond(HttpStatusCode.BadGateway)
+                when {
+                    got.magnet != null -> {
+                        call.response.headers.append(HttpHeaders.Location, got.magnet)
+                        call.respond(HttpStatusCode.Found)
+                    }
+                    got.torrent != null -> call.respondBytes(got.torrent, ContentType("application", "x-bittorrent"))
+                    else -> call.respond(HttpStatusCode.fromValue(got.status))
+                }
+            }
+        }
+    }
+
+    /** Whether the caller is in reach and has the key; answers where not. */
+    private suspend fun ApplicationCall.allowed(): Boolean {
+        if (reach == Reach.DEVICE && !request.fromThisDevice()) {
+            respond(HttpStatusCode.NotFound)
+            return false
+        }
+        if (!MessageDigest.isEqual(request.queryParameters["apikey"].orEmpty().toByteArray(), key.toByteArray())) {
+            respondText(WRONG_KEY, ContentType.Application.Xml, HttpStatusCode.Unauthorized)
+            return false
+        }
+        return true
     }
 
     override suspend fun start(host: Host) {
@@ -103,10 +137,11 @@ class IndexersServable private constructor(
             program: File,
             log: (String) -> Unit,
             browser: SiteBrowser? = null,
+            reach: Reach = Reach.DEVICE,
         ): IndexersServable {
             val engine = Engine(program, storage.folder, log, browser)
             val extras = Extras(File(storage.folder, "extras.json"))
-            return IndexersServable(engine, Sites(engine, extras, browser), Feed(engine::search, Titles()::find, extras::search), key(File(storage.folder, "key")), log)
+            return IndexersServable(engine, Sites(engine, extras, browser), Feed(engine::search, Titles()::find, extras::search), reach, key(File(storage.folder, "key")), log)
         }
 
         private fun key(file: File): String {

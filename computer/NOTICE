@@ -1,0 +1,6 @@
+Indexers comes with these programs beside its own, each under its own licence:
+
+  Rackett, the search engine (rackett) - GPL-2.0-only - github.com/Vladimir-0001/rackett. Its source, with what was changed,
+    is in engine/ at this version's tag: github.com/c4Entertainment/Indexers
+  Java (java/): Eclipse Temurin - GPL-2.0 with the Classpath Exception, licences in java/legal. Its source: github.com/adoptium/jdk21u
+  The libraries in lib/ - Kotlin, kotlinx, Ktor, Netty, JmDNS, HOCON - Apache-2.0; SLF4J - MIT.

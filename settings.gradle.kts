@@ -26,4 +26,6 @@ rootProject.name = "indexers"
 
 include(":indexers-servable")
 
+include(":computer")
+
 include(":app")

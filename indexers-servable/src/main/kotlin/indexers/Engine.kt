@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URI
@@ -83,7 +84,7 @@ class Engine(
     @Synchronized
     fun start() {
         if (running) return
-        check(program.canExecute()) { "The search engine is not in this app" }
+        check(program.canExecute()) { "The search engine is missing" }
         folder.mkdirs()
         port = freePort()
         door?.close()
@@ -292,6 +293,32 @@ class Engine(
         return Web.get("$address/api/v2.0/indexers/all/results/torznab/api?$query", timeoutMillis = SEARCH_MILLIS)
     }
 
+    /** What a download link leads to: a magnet, a torrent file, or neither and the engine's status. */
+    class Download(
+        val status: Int,
+        val magnet: String?,
+        val torrent: ByteArray?,
+    )
+
+    /** What the engine's link of [token] leads to. The token is sealed by the engine: no other address can be asked for by it. */
+    fun download(token: String): Download {
+        val key = Json.parseToJsonElement(Web.get("$address/api/settings")).jsonObject.text("api_key")
+        val connection = URI("$address/dl/${Web.encode(token)}?apikey=${Web.encode(key)}").toURL().openConnection() as HttpURLConnection
+        try {
+            connection.instanceFollowRedirects = false
+            connection.connectTimeout = 5_000
+            connection.readTimeout = DOWNLOAD_MILLIS
+            val status = connection.responseCode
+            return Download(
+                status,
+                connection.getHeaderField("Location")?.takeIf { status == 302 && it.startsWith("magnet:?") },
+                if (status == 200) connection.inputStream.use { it.readBytes() } else null,
+            )
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun addArchive() {
         change("POST", "/api/indexers", body("Internet Archive", "cardigann", "https://archive.org/") { put("definition", definition("internetarchive", JsonObject(emptyMap()))) })
     }
@@ -338,5 +365,6 @@ class Engine(
         const val SEARCH_MILLIS = 14_000
         const val SITE_SECONDS = 10
         const val LIST_MILLIS = 60_000
+        const val DOWNLOAD_MILLIS = 30_000
     }
 }

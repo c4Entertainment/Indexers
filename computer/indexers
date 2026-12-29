@@ -1,0 +1,7 @@
+#!/bin/sh
+# Indexers on a computer: its own Java, the program and the search engine, all in the folder this is in.
+#   indexers           serves, its files in KIT_DATA
+#   indexers owner     sets the owner's account, or a new password
+here="$(cd "$(dirname "$0")" && pwd)"
+export INDEXERS_ENGINE="$here/rackett"
+exec "$here/java/bin/java" -Xmx160m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Djava.awt.headless=true -cp "$here/lib/*" indexers.computer.MainKt "$@"

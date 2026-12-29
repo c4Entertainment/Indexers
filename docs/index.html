@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexers</title>
+<meta name="description" content="Searches the indexers you add and gives them to your other programs as one Torznab feed. For Mac, Linux, Raspberry Pi and Android.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root { --ground: #f6f7f8; --card: #ffffff; --ink: #14181c; --soft: #56616b; --line: #dbe0e4; --accent: #006f96; --code: #14181c; --code-ink: #e9eef1; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --ground: #101416; --card: #191f22; --ink: #eef2f4; --soft: #a0abb3; --line: #2b3337; --accent: #55c4ec; --code: #0a0d0e; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 56px 20px 40px; }
+header { display: flex; gap: 20px; align-items: center; margin-bottom: 36px; }
+header img { width: 72px; height: 72px; flex: none; border-radius: 17px; }
+h1 { font-size: 36px; line-height: 1.1; margin: 0 0 6px; letter-spacing: -.02em; }
+header p { margin: 0; color: var(--soft); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-bottom: 18px; }
+h2 { font-size: 21px; line-height: 1.25; margin: 0 0 10px; }
+p { margin: 0 0 14px; }
+section > :last-child { margin-bottom: 0; }
+.soft { color: var(--soft); font-size: 15px; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.badge { display: inline-flex; align-items: center; gap: 13px; min-height: 62px; padding: 9px 22px 9px 16px; background: #000; color: #fff; border: 1px solid #a6a6a6; border-radius: 9px; text-decoration: none; }
+.badge:hover { background: #1c1c1c; }
+.badge svg { width: 38px; height: 38px; fill: #fff; flex: none; }
+.badge small { display: block; font-size: 11px; line-height: 1.2; letter-spacing: .06em; }
+.badge b { display: block; font-size: 25px; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; }
+.command { display: flex; align-items: stretch; background: var(--code); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+.command pre { flex: 1; min-width: 0; margin: 0; padding: 15px 16px; overflow-x: auto; color: var(--code-ink); font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.command button { flex: none; min-width: 84px; border: 0; border-left: 1px solid #39434a; background: #232b30; color: #fff; font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
+.command button:hover { background: #303a40; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font-size: 15px; }
+dt { font-weight: 600; } dd { margin: 0; }
+code { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+footer { color: var(--soft); font-size: 14px; padding: 14px 4px; }
+@media (max-width: 480px) { main { padding-top: 32px; } h1 { font-size: 30px; } section { padding: 20px 16px; } dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="icon.svg" alt="">
+<div><h1>Indexers</h1><p>Searches the indexers you add and gives them to your other programs as one Torznab feed.</p></div>
+</header>
+
+<section>
+<h2>Mac, Linux and Raspberry Pi</h2>
+<p>Paste this into a terminal:</p>
+<div class="command"><pre id="command" tabindex="0">curl -fsSL https://github.com/c4Entertainment/Indexers/releases/latest/download/install.sh | sh</pre><button type="button" id="copy" aria-live="polite">Copy</button></div>
+<p>It asks for a username and password, then prints the address to open. Run the same command again to update.</p>
+<p class="soft">Needs a 64-bit system. On Linux, one with systemd, such as Raspberry Pi OS (64-bit), Debian, Ubuntu or Fedora. <a href="https://github.com/c4Entertainment/Indexers/releases/latest/download/install.sh">See the script</a></p>
+</section>
+
+<section>
+<h2>Android</h2>
+<p><a class="badge" href="https://github.com/c4Entertainment/Indexers/releases/latest/download/indexers.apk" aria-label="Get it on GitHub: download the APK">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+<span><small>GET IT ON</small><b>GitHub</b></span></a></p>
+<p class="soft">Downloads the APK. Needs Android 11 or later on a 64-bit ARM device.</p>
+</section>
+
+<section>
+<h2>Connect a program</h2>
+<p>Open Indexers, sign in, and press <b>Add indexer</b>. The Torznab address and the API key are on the same page: give both to any program that takes a Torznab feed.</p>
+<dl>
+<dt>On a computer</dt><dd>The feed answers programs on your network that have its key.</dd>
+<dt>On Android</dt><dd>The feed answers programs on the same device that have its key.</dd>
+</dl>
+</section>
+
+<footer>Indexers hosts and provides no content. You are responsible for what you add and for having the right to what you download. <a href="https://github.com/c4Entertainment/Indexers">Source and instructions</a></footer>
+</main>
+<script>
+var button = document.getElementById('copy'), command = document.getElementById('command');
+button.addEventListener('click', function () {
+  navigator.clipboard.writeText(command.textContent).then(function () {
+    button.textContent = 'Copied';
+    setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+  }, function () { getSelection().selectAllChildren(command); });
+});
+</script>
+</body>
+</html>

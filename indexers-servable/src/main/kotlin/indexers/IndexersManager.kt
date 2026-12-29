@@ -30,6 +30,7 @@ import kotlinx.html.strong
 internal class IndexersManager(
     private val sites: Sites,
     private val key: String,
+    private val reach: Reach = Reach.DEVICE,
 ) : ManagerPages {
     override val entries: List<NavEntry> = listOf(NavEntry("indexers", "Indexers", "sites", SEARCH))
 
@@ -87,7 +88,7 @@ internal class IndexersManager(
         port: Int,
         said: String? = null,
     ) = Shown(
-        "http://127.0.0.1:$port${IndexersServable.PATH}",
+        "http://${Reach.address().takeIf { reach == Reach.NETWORK } ?: "127.0.0.1"}:$port${IndexersServable.PATH}",
         withContext(Dispatchers.IO) { runCatching(sites::all).getOrDefault(emptyList()) },
         said,
     )
