@@ -10,9 +10,14 @@ what you download.
 
 The feed answers programs on the same device only, with its own key.
 
+## Install
+
+Download the APK from [Releases](https://github.com/c4Entertainment/Indexers/releases) and open it. It needs Android 11 or
+later on a 64-bit ARM device. To update, install the newer APK over the old one.
+
 ## Build
 
-It needs JDK 21, the Android SDK, and Android 11 or later on a 64-bit ARM device.
+It needs JDK 21 and the Android SDK.
 
 ```sh
 ./gradlew :app:installDebug

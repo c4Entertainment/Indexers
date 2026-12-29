@@ -9,13 +9,14 @@ android {
 
     defaultConfig {
         applicationId = "com.c4entertainment.indexers"
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.1.0"
     }
 }
 
 servableApp {
     purpose("Answers searches from the owner's own programs for as long as it is switched on.")
+    signedWith("indexers.release")
 }
 
 dependencies {
