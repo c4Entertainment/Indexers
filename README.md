@@ -40,7 +40,14 @@ A site that asks for a Cloudflare check cannot be searched on a computer. On And
 Download [indexers.apk](https://github.com/c4Entertainment/Indexers/releases/latest/download/indexers.apk) and open it. It needs Android 11 or
 later on a 64-bit ARM device. To update, install the newer APK over the old one.
 
+On a Xiaomi, Redmi or POCO phone, allow `Autostart` when the app asks, or Indexers stays off after an update or a restart.
+
 On Android the feed answers programs on the same device only, with its key.
+
+## Updates
+
+Once a day, while it is on, Indexers reads its latest version from [versions.json](https://c4entertainment.github.io/Indexers/versions.json). It sends
+nothing, and installs nothing by itself. `Check Now`, on `Updates` in its settings, looks at once.
 
 ## Connect a program
 
