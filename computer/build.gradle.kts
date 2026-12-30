@@ -15,7 +15,7 @@ application {
 }
 
 dependencies {
-    implementation("io.github.servablekit:servable-jvm:0.1.5")
+    implementation("io.github.servablekit:servable-jvm:0.1.7")
     implementation(project(":indexers-servable"))
     runtimeOnly(libs.slf4j.nop)
 }

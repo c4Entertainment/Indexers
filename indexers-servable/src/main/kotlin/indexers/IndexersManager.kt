@@ -119,17 +119,32 @@ internal class IndexersManager(
         }
     }
 
+    /** A site: its name with its switch at the row's end, and under them what can be done with it. */
     private fun FlowContent.row(
         frame: Frame,
         site: Site,
     ) = div("setting") {
         div {
+            // It gives way before the switch is put on a row of its own.
+            attributes["style"] = "flex:1 1 0"
             strong { +site.name }
             if (site.enabled) site.problem?.let { p { +it } }
         }
         form(classes = "inline") {
             hiddenInput(name = "site") { value = site.id }
             hiddenInput(name = "on") { value = (!site.enabled).toString() }
+            button(type = ButtonType.button, classes = "switch ${if (site.enabled) "on" else "off"}") {
+                attributes["role"] = "switch"
+                attributes["aria-checked"] = site.enabled.toString()
+                attributes["aria-label"] = site.name
+                posts("${frame.base}/sites/turn")
+                span("knob") {}
+                span("label") { +(if (site.enabled) "On" else "Off") }
+            }
+        }
+        form(classes = "inline") {
+            attributes["style"] = "flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px"
+            hiddenInput(name = "site") { value = site.id }
             if (site.enabled && site.problem == Site.CHECK) {
                 button(type = ButtonType.button, classes = "primary") {
                     posts("${frame.base}/sites/check")
@@ -145,14 +160,6 @@ internal class IndexersManager(
                 posts("${frame.base}/sites/remove")
                 attributes["hx-confirm"] = "Remove ${site.name}?"
                 +"Remove"
-            }
-            button(type = ButtonType.button, classes = "switch ${if (site.enabled) "on" else "off"}") {
-                attributes["role"] = "switch"
-                attributes["aria-checked"] = site.enabled.toString()
-                attributes["aria-label"] = site.name
-                posts("${frame.base}/sites/turn")
-                span("knob") {}
-                span("label") { +(if (site.enabled) "On" else "Off") }
             }
         }
     }

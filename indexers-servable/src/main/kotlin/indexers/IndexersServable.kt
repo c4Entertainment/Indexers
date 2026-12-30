@@ -121,6 +121,9 @@ class IndexersServable private constructor(
             }
         }
 
+    /** Programs come to the feed with its key: no device is paired. */
+    override val allowsPairing = false
+
     override fun handOff(device: Device): List<HandOffEntry> = emptyList()
 
     companion object {
