@@ -113,6 +113,9 @@ class PagesTest {
 
                 assertTrue(">Save<" in client.page("sites/${kept.id}"))
                 assertEquals("${Bare.base}/sites", client.post("sites/${kept.id}", "url" to site.url, *first).headers["HX-Redirect"])
+                // A Test's end is on the site's row, and there still when the page fetches itself again.
+                assertTrue("(tested " in client.post("sites/test", "site" to kept.id).bodyAsText())
+                assertTrue("(tested " in client.page("sites/part"))
                 client.post("sites/remove", "site" to kept.id)
                 assertEquals(1, engine.sites().size)
 

@@ -25,6 +25,9 @@ import kotlinx.html.p
 import kotlinx.html.section
 import kotlinx.html.span
 import kotlinx.html.strong
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 
 /** The owner's pages: each search site on, off, tested and removed, the feed's address and key; [AddPages] adds them. */
 internal class IndexersManager(
@@ -33,6 +36,15 @@ internal class IndexersManager(
     private val reach: Reach = Reach.DEVICE,
 ) : ManagerPages {
     override val entries: List<NavEntry> = listOf(NavEntry("indexers", "Indexers", "sites", SEARCH))
+
+    /** What each site's last Test gave, on its row until the next one. */
+    private val tested = ConcurrentHashMap<String, Tested>()
+
+    /** A Test's end: [problem] is null when the site answered. */
+    private class Tested(
+        val problem: String?,
+        val at: LocalTime,
+    )
 
     override fun mount(
         route: Route,
@@ -59,6 +71,7 @@ internal class IndexersManager(
         route.post("sites/remove") {
             val site = call.receiveParameters()["site"].orEmpty()
             val said = act { sites.remove(site) }
+            tested.remove(site)
             frame.changed()
             val shown = shown(call.request.local.localPort, said)
             frame.respondFragment(call) { region(frame, shown) }
@@ -71,9 +84,10 @@ internal class IndexersManager(
         }
         route.post("sites/test") {
             val site = call.receiveParameters()["site"].orEmpty()
-            var said: String? = "Working"
-            act { sites.test(site)?.let { said = it } }?.let { said = it }
-            val shown = shown(call.request.local.localPort, said)
+            var refused: String? = null
+            val failed = act { refused = sites.test(site) }
+            tested[site] = Tested(failed ?: refused, LocalTime.now())
+            val shown = shown(call.request.local.localPort)
             frame.respondFragment(call) { region(frame, shown) }
         }
     }
@@ -129,7 +143,11 @@ internal class IndexersManager(
             // It gives way before the switch is put on a row of its own.
             attributes["style"] = "flex:1 1 0"
             strong { +site.name }
-            if (site.enabled) site.problem?.let { p { +it } }
+            val last = tested[site.id]
+            if (site.enabled) site.problem?.takeIf { it != last?.problem }?.let { p { +it } }
+            last?.let {
+                p("status ${if (it.problem == null) "ok" else "bad"}") { +"${it.problem ?: "Working"} (tested ${it.at.format(CLOCK)})" }
+            }
         }
         form(classes = "inline") {
             hiddenInput(name = "site") { value = site.id }
@@ -174,6 +192,7 @@ internal class IndexersManager(
     }
 
     private companion object {
+        val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
         const val PART = "indexers"
         const val SEARCH = "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.3-4.3"
     }

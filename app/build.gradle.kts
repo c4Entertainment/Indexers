@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.c4entertainment.indexers"
-        versionCode = 6
-        versionName = "0.2.3"
+        versionCode = 7
+        versionName = "0.2.4"
     }
 }
 
@@ -20,6 +20,6 @@ servableApp {
 }
 
 dependencies {
-    implementation("io.github.servablekit:servable-android:0.1.7")
+    implementation("io.github.servablekit:servable-android:0.1.8")
     implementation(project(":indexers-servable"))
 }
