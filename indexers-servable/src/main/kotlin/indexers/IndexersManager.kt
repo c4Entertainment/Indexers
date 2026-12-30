@@ -107,15 +107,16 @@ internal class IndexersManager(
             a("${frame.base}/add", classes = "button primary") { +"Add indexer" }
         }
         shown.said?.let { p("muted") { +it } }
-        section("card list") {
-            if (shown.sites.isEmpty()) p("muted") { +"No indexers" }
-            for (site in shown.sites) row(frame, site)
-        }
+        // Over the list, however long that is.
         section("card") {
             strong { +"Torznab address" }
             p { code { +shown.address } }
             strong { +"API key" }
             p { code { +key } }
+        }
+        section("card list") {
+            if (shown.sites.isEmpty()) p("muted") { +"No indexers" }
+            for (site in shown.sites) row(frame, site)
         }
     }
 
